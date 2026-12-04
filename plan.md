@@ -55,7 +55,7 @@ Choices that plan.md leaves open, fixed before any script is written.
 | C7 | 03 | Lag built by calendar merge on `date − DateOffset(months=12)`, with verification that every match is exactly 12 months. |
 | C8 | 03 | `model_panel.csv` keeps all 302 rows; the two lag columns are NaN for the first 12. Each model script drops its own rows and prints them. |
 | C9 | 04, 05, 06 | Complete-case per model; each model script prints the drop (302 → 290) and its reason. |
-| C10 | 04, 05, 06 | Newey-West set explicitly, not left to statsmodels defaults: `cov_type="HAC"`, `cov_kwds={"maxlags": 12, "kernel": "bartlett", "use_correction": True}`, `use_t=True`. Every model script prints the options actually used, read back from the fitted results object, not from its own code. |
+| C10 | 04, 05, 06 | Newey-West set explicitly, not left to statsmodels defaults: `cov_type="HAC"`, `cov_kwds={"maxlags": 12, "weights_func": weights_bartlett, "use_correction": True}`, `use_t=True`. In statsmodels 0.15.0 a `"kernel"` key in `cov_kwds` is ignored without a warning; the kernel is set by `weights_func` (default `statsmodels.stats.sandwich_covariance.weights_bartlett`) and is stored in `res.cov_kwds["weights_func"]`. Every model script prints the options actually used, read back from the fitted results object, not from its own code, with the kernel printed as `res.cov_kwds["weights_func"].__name__`. |
 | C11 | 04, 05 | p-values from the t distribution with `df_resid`, via `use_t=True` set explicitly (see C10). |
 | C12 | 02, 04–08 | One long-format CSV per step: one row per term, with `nobs, r2, adj_r2, sample_first_month, sample_last_month, cov_type, maxlags` repeated on every row. |
 | C13 | 04, 05, 06 | Full float precision in CSV; rounding only in the printed table. |

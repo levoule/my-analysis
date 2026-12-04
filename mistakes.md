@@ -27,3 +27,11 @@
 - Impact if not caught: dropped-row count and the estimation-sample print would have been wrong; a tautological check would have been reported as evidence that the lag is correct.
 - How found: the inconsistent row count (302/290) and the crash; the agent then diagnosed it correctly itself, citing the new AGENTS.md lag rule.
 - Rule added: none new; covered by the AGENTS.md lag rule (#3). Lesson: a check must test the data, not restate the construction.
+
+## 5. Ineffective "kernel" option, and a false "not reported" claim (4 Dec 2026, Run 1 plan + step 04, DeepSeek V4.1 Flash Free)
+- What: the plan (C10) passes cov_kwds={"kernel": "bartlett", ...}. In statsmodels 0.15.0 HAC ignores an unknown "kernel" key without a warning; the kernel is set by "weights_func" (default weights_bartlett). The Bartlett kernel was applied only because it is the default. In step 04 the agent then reported that the results object "does not report kernel", but it is stored in res.cov_kwds["weights_func"].
+- Error type: wrong method (option with no effect, presented as an explicit setting) + false claim about the results object.
+- Impact: none on the numbers (Bartlett is the default), but the plan and the code claimed an explicit setting that did nothing. With a different kernel requested, the error would have been silent.
+- Shared responsibility: the agent proposed the "kernel" key; Claude/Liuba repeated it in the approved C10 decision without checking it against the source.
+- How found: Claude checked get_robustcov_results in the statsmodels 0.15.0 source after the agent's "not reported" note.
+- Rule added: none new; extends #1: every option passed to a library must be checked in its source/docs and read back from the results object.
