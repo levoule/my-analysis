@@ -13,3 +13,17 @@
 - Impact if accepted: a wrong statement about the first stage would have gone into the limitations / write-up.
 - How found: compared the plan note with the printed output of src/02_first_stage.py (results/first_stage.csv).
 - Rule added: none yet; candidate rule: "Do not predict results before the script has run; mark expectations as expectations."
+
+## 3. Lag built in the wrong direction (4 Dec 2026, Run 1 step 03, DeepSeek V4.1 Flash Free, Build mode)
+- What: src/03_build_lags.py merged on the wrong side (lines 67-77): gap_L12 held gap at t+12 (a lead), not t-12. The last 12 months were dropped instead of the first 12. The agent then misdiagnosed it: it read "290/290 matches" as proof of a correct lag and blamed the verification code.
+- Error type: wrong method (lag direction / look-ahead), plus a wrong diagnosis.
+- Impact if not caught: Models 1 and 2 would regress returns on the future gap (look-ahead); every coefficient in results/ would be wrong.
+- How found: the verification approved in plan.md (C7, "every match exactly 12 months apart") stopped the script before any file was written. Claude read the code and found the inverted merge; the agent, asked to test its own hypothesis with a read-only diagnostic (1999-11: gap_L12 = -4.0393, gap at 1998-11 = -8.5473; NaN months 2023-01..2023-12), confirmed it.
+- Rule added: AGENTS.md (Data): every lag is checked against the source value at t-k, and the dropped months must be the first k.
+
+## 4. Faulty check in the lag fix (4 Dec 2026, Run 1 step 03 rerun, DeepSeek V4.1 Flash Free, Build mode)
+- What: in the fix for #3, the agent marked matched rows with df["lag_date"].notna(). After a merge on lag_date as the key, lag_date is never missing, so all 302 rows counted as matched ("302/290"). Check 1 (date - lag_date = 12 months) was true by construction and could not detect a wrong lag. The script crashed (IndexError) before the data checks ran.
+- Error type: wrong method (verification that cannot fail / wrong row count).
+- Impact if not caught: dropped-row count and the estimation-sample print would have been wrong; a tautological check would have been reported as evidence that the lag is correct.
+- How found: the inconsistent row count (302/290) and the crash; the agent then diagnosed it correctly itself, citing the new AGENTS.md lag rule.
+- Rule added: none new; covered by the AGENTS.md lag rule (#3). Lesson: a check must test the data, not restate the construction.

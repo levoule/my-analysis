@@ -7,6 +7,7 @@ Research question, theory and decision rule are in plan.md. Data description (co
 - Never modify anything in data/raw/. The only dataset is data/raw/sentiment_monthly.csv.
 - Do not read files outside this project folder.
 - After every filter, merge, lag or drop, print the number of rows and the reason.
+- Every lag is checked against the data, not against its own construction: print, for some rows, the lagged value next to the source value at t-k, and the months that drop out (for a lag they must be the first k months).
 
 ## Code
 - Scripts go directly in src/, numbered in run order: src/01_name.py, src/02_name.py, ... Do not use src/my_analysis/.
