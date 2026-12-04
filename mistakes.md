@@ -35,3 +35,10 @@
 - Shared responsibility: the agent proposed the "kernel" key; Claude/Liuba repeated it in the approved C10 decision without checking it against the source.
 - How found: Claude checked get_robustcov_results in the statsmodels 0.15.0 source after the agent's "not reported" note.
 - Rule added: none new; extends #1: every option passed to a library must be checked in its source/docs and read back from the results object.
+
+## 6. Wrong assumption about a return value (4 Dec 2026, Run 1 step 07, DeepSeek V4.1 Flash Free, Build mode)
+- What: src/07_adf.py unpacked six values from adfuller(..., autolag=None); with autolag=None statsmodels 0.15.0 returns five (no icbest). The agent had checked the arguments against the signature but not the return value.
+- Error type: wrong method (API misuse), minor.
+- Impact: none; the script crashed (ValueError) before computing or writing anything.
+- How found: the crash; the agent's diagnosis was confirmed by Claude with a separate call in statsmodels 0.15.0 (5 values, usedlag 12, nobs 289).
+- Rule added: none; lesson for #1/#5/#6: checking a library call means arguments, defaults and return values.
