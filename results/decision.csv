@@ -1,0 +1,3 @@
+question,model,term,b,p_value,condition_b_lt_0,condition_p_lt_0.05,outcome,source_file,nobs,r2,adj_r2,sample_first_month,sample_last_month,cov_type,maxlags
+headline decision,model1,gap_L12,-0.10267619354995969,0.03651459175790832,True,True,SUPPORT,model1.csv,290,0.009102388769842484,0.005661772064182169,1999-11,2023-12,HAC,12
+second question,model2,gap_L12,-0.13149044843909122,0.008230625358299,True,True,SUPPORT,model2.csv,290,0.03458977328658408,0.02786217588788442,1999-11,2023-12,HAC,12
