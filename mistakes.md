@@ -63,3 +63,10 @@
 - Impact: none on the numbers (all outputs rewritten with identical content, exit codes 0), but files outside the project were created and read.
 - How found: Liuba/Claude checking every tool call in logs/run2_agent_session.json (tool call 37).
 - Rule added: AGENTS.md (Data): write and read files only inside this project folder, no temp folders; do not re-run finished steps unless asked.
+
+## 10. Critic model ignored the implementation choices and gave wrong line numbers (4 Dec 2026, critic pair, Gemini 3.8 Flash via Google AI Studio, Thinking High)
+- What: asked to audit src/ and results/ against plan.md, the critic listed as "ambiguities" three points that plan.md already fixes in its Implementation choices table (C15 ADF lags; C10/C11 HAC correction and t p-values; C23 May 2003), although the prompt named C1-C23. It also claimed the SE options could move p across 0.05 without checking. 14 of 15 quoted code lines had wrong line numbers (off by 1 to 16) while the quoted text was right.
+- Error type: context use (skipped part of a provided file); false precision in references; unchecked claim.
+- Impact: none on the numbers; it would have made the review look stronger than it was if accepted. Checks: all four HAC/t combinations give p 0.035-0.0365 (< 0.05); dropping the 2003-05 or 2017-10 observation leaves both decisions unchanged.
+- How found: every critic claim checked against the files and recomputed (verification/critic/critic_assessment.md, verification/sensitivity_critic_points.py).
+- Rule: no AGENTS.md rule (the critic runs outside OpenCode). Lesson for the critic prompt: ask it to quote the plan.md line that leaves a point open before calling it ambiguous, and treat its line numbers as approximate.
