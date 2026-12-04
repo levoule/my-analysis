@@ -2,7 +2,7 @@
 
 Model: Gemini 3.8 Flash (gemini-3.8-flash), release date Sep 2, 2026, Google AI Studio free tier (no "Paid" tag); chosen over the alias "Gemini Flash Latest" because aliases are re-routed
 Settings: Thinking level High (default was Medium; raised for a line-by-line audit); no temperature control shown in Run settings for this model; System instructions empty; all Tools OFF (Structured outputs, Code execution, Function calling, Grounding with Google Search, Grounding with Google Maps, URL context). Screenshots: settings_model.png, settings_tools.png (taken before the change to High)
-Date/time: 4 Dec 2026, [time of Run]
+Date/time: 4 Dec 2026, ~20:56 CET (approximate, filled in afterwards from critic_assessment.md)
 Files uploaded (only these): plan.md, data/README.md, src/01_build_panel.py ... src/08_decision_rule.py, results/first_stage.csv, results/model1.csv, results/model2.csv, results/model1_ols.csv, results/adf.csv, results/decision.csv
 
 ---
