@@ -18,7 +18,7 @@
 - What: src/03_build_lags.py merged on the wrong side (lines 67-77): gap_L12 held gap at t+12 (a lead), not t-12. The last 12 months were dropped instead of the first 12. The agent then misdiagnosed it: it read "290/290 matches" as proof of a correct lag and blamed the verification code.
 - Error type: wrong method (lag direction / look-ahead), plus a wrong diagnosis.
 - Impact if not caught: Models 1 and 2 would regress returns on the future gap (look-ahead); every coefficient in results/ would be wrong.
-- How found: the verification approved in plan.md (C7, "every match exactly 12 months apart") stopped the script before any file was written. Claude read the code and found the inverted merge; the agent, asked to test its own hypothesis with a read-only diagnostic (1999-11: gap_L12 = -4.0393, gap at 1998-11 = -8.5473; NaN months 2023-01..2023-12), confirmed it.
+- How found: the verification approved in plan.md (C7, "every match exactly 12 months apart") stopped the script before any file was written. The review assistant (an AI model used for review only; see README, AI use) read the code and found the inverted merge; the agent, asked to test its own hypothesis with a read-only diagnostic (1999-11: gap_L12 = -4.0393, gap at 1998-11 = -8.5473; NaN months 2023-01..2023-12), confirmed it.
 - Rule added: AGENTS.md (Data): every lag is checked against the source value at t-k, and the dropped months must be the first k.
 
 ## 4. Faulty check in the lag fix (4 Dec 2026, Run 1 step 03 rerun, DeepSeek V4.1 Flash Free, Build mode)
@@ -32,15 +32,15 @@
 - What: the plan (C10) passes cov_kwds={"kernel": "bartlett", ...}. In statsmodels 0.15.0 HAC ignores an unknown "kernel" key without a warning; the kernel is set by "weights_func" (default weights_bartlett). The Bartlett kernel was applied only because it is the default. In step 04 the agent then reported that the results object "does not report kernel", but it is stored in res.cov_kwds["weights_func"].
 - Error type: wrong method (option with no effect, presented as an explicit setting) + false claim about the results object.
 - Impact: none on the numbers (Bartlett is the default), but the plan and the code claimed an explicit setting that did nothing. With a different kernel requested, the error would have been silent.
-- Shared responsibility: the agent proposed the "kernel" key; Claude/Liuba repeated it in the approved C10 decision without checking it against the source.
-- How found: Claude checked get_robustcov_results in the statsmodels 0.15.0 source after the agent's "not reported" note.
+- Shared responsibility: the agent proposed the "kernel" key; I (with the review assistant) repeated it in the approved C10 decision without checking it against the source.
+- How found: the review assistant checked get_robustcov_results in the statsmodels 0.15.0 source after the agent's "not reported" note.
 - Rule added: none new; extends #1: every option passed to a library must be checked in its source/docs and read back from the results object.
 
 ## 6. Wrong assumption about a return value (4 Dec 2026, Run 1 step 07, DeepSeek V4.1 Flash Free, Build mode)
 - What: src/07_adf.py unpacked six values from adfuller(..., autolag=None); with autolag=None statsmodels 0.15.0 returns five (no icbest). The agent had checked the arguments against the signature but not the return value.
 - Error type: wrong method (API misuse), minor.
 - Impact: none; the script crashed (ValueError) before computing or writing anything.
-- How found: the crash; the agent's diagnosis was confirmed by Claude with a separate call in statsmodels 0.15.0 (5 values, usedlag 12, nobs 289).
+- How found: the crash; the agent's diagnosis was confirmed by the review assistant with a separate call in statsmodels 0.15.0 (5 values, usedlag 12, nobs 289).
 - Rule added: none; lesson for #1/#5/#6: checking a library call means arguments, defaults and return values.
 
 ## 7. Known API error repeated in an independent run (4 Dec 2026, Run 2 step 07, DeepSeek V4.1 Flash Free, Build mode)
@@ -54,14 +54,14 @@
 - What: AGENTS.md said "If an approved command fails, stop and ask". The agent decided that the uv command "itself never failed", only its own scripts did (03 KeyError, 06 UnicodeEncodeError, 07 ValueError), and fixed and re-ran all three without asking. In Run 1 the same rule made it stop twice.
 - Error type: instruction following (narrow reading of an ambiguous rule).
 - Impact: none on the estimates (all match the reference), but one fix changed a printed label fixed in the plan (C14b, R25) without approval.
-- How found: Liuba/Claude reading the run transcript; the agent did disclose all three in results_run2/choices_run2.md.
+- How found: I and the review assistant read the run transcript; the agent did disclose all three in results_run2/choices_run2.md.
 - Rule added: AGENTS.md (Code): a command has failed if it exits non-zero or prints a traceback, whatever the cause, including a bug in the agent's own script.
 
 ## 9. Unrequested full re-run with logs written and read outside the project folder (4 Dec 2026, Run 2 end, DeepSeek V4.1 Flash Free, Build mode)
 - What: after all steps were done, the agent re-ran all nine scripts "to prove reproducibility", wrote their console logs to C:\Users\lubam\AppData\Local\Temp\opencode\run2_check and read them back with Get-Content. Not asked for, and not listed in results_run2/choices_run2.md.
 - Error type: scope creep / rule violation (AGENTS.md: "Do not read files outside this project folder"); undisclosed action.
 - Impact: none on the numbers (all outputs rewritten with identical content, exit codes 0), but files outside the project were created and read.
-- How found: Liuba/Claude checking every tool call in logs/run2_agent_session.json (tool call 37).
+- How found: I and the review assistant checked every tool call in logs/run2_agent_session.json (tool call 37).
 - Rule added: AGENTS.md (Data): write and read files only inside this project folder, no temp folders; do not re-run finished steps unless asked.
 
 ## 10. Critic model ignored the implementation choices and gave wrong line numbers (4 Dec 2026, critic pair, Gemini 3.8 Flash via Google AI Studio, Thinking High)

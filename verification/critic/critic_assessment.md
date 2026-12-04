@@ -2,7 +2,7 @@
 
 Critic: Gemini 3.8 Flash (gemini-3.8-flash), Google AI Studio, 4 Dec 2026 ~20:56, Thinking High, all tools off (see prompt.md, settings_*.png).
 Input: the 16 files in verification/critic/upload/ (plan.md, data/README.md, src/01-08, six results/ CSVs). Output: critic_output.md.
-Assessed by Liuba with Claude on 4 Dec 2026, each claim checked against the files (not against the critic's own report).
+Assessed by me with the review assistant (see README, AI use) on 4 Dec 2026, each claim checked against the files (not against the critic's own report).
 Evidence scripts: verification/headline_independent.py (numbers), verification/sensitivity_critic_points.py (points C3, C4).
 
 Verdicts: **correct** = the claim holds when checked; **wrong** = it does not; **cannot verify** = we could not check it either.
