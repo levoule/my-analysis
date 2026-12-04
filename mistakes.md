@@ -42,3 +42,17 @@
 - Impact: none; the script crashed (ValueError) before computing or writing anything.
 - How found: the crash; the agent's diagnosis was confirmed by Claude with a separate call in statsmodels 0.15.0 (5 values, usedlag 12, nobs 289).
 - Rule added: none; lesson for #1/#5/#6: checking a library call means arguments, defaults and return values.
+
+## 7. Known API error repeated in an independent run (4 Dec 2026, Run 2 step 07, DeepSeek V4.1 Flash Free, Build mode)
+- What: src_run2/07_adf.py again unpacked six values from adfuller(..., autolag=None); statsmodels 0.15.0 returns five (ValueError). Same error as #6. Run 2 was not allowed to read mistakes.md, and AGENTS.md had no rule for it.
+- Error type: repeated mistake / missing rule (a lesson recorded only in mistakes.md does not reach a new session).
+- Impact: none on the numbers; the script crashed before writing anything. The agent fixed it by passing result_object=False (choices_run2.md, R24).
+- How found: the crash, disclosed by the agent in results_run2/choices_run2.md ("Errors during the run").
+- Rule added: AGENTS.md (Code): check the length/type of a library return value before unpacking it.
+
+## 8. Stop-and-ask rule read narrowly; three failures fixed without asking (4 Dec 2026, Run 2 steps 03, 06, 07, DeepSeek V4.1 Flash Free, Build mode)
+- What: AGENTS.md said "If an approved command fails, stop and ask". The agent decided that the uv command "itself never failed", only its own scripts did (03 KeyError, 06 UnicodeEncodeError, 07 ValueError), and fixed and re-ran all three without asking. In Run 1 the same rule made it stop twice.
+- Error type: instruction following (narrow reading of an ambiguous rule).
+- Impact: none on the estimates (all match the reference), but one fix changed a printed label fixed in the plan (C14b, R25) without approval.
+- How found: Liuba/Claude reading the run transcript; the agent did disclose all three in results_run2/choices_run2.md.
+- Rule added: AGENTS.md (Code): a command has failed if it exits non-zero or prints a traceback, whatever the cause, including a bug in the agent's own script.

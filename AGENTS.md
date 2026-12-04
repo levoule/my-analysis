@@ -15,6 +15,8 @@ Research question, theory and decision rule are in plan.md. Data description (co
 - Each script writes its outputs only to data/derived/ or results/. Every file in results/ is made by exactly one script.
 - Use only pandas, statsmodels, matplotlib and the standard library. Ask before installing anything.
 - The shell is Windows PowerShell 5.1. If an approved command fails, stop and ask before trying a different method.
+- A command has failed if it exits non-zero or prints a traceback, whatever the cause, including a bug in a script you wrote. Then stop, show the error and ask before fixing.
+- Before unpacking a library function's return value into several variables, check its length and type once (print len()/type()) or use a named result object. Example: statsmodels adfuller returns 5 values when autolag=None.
 
 ## Reporting
 - Every number in a write-up comes from a file in results/; name the script that made it.
