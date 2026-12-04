@@ -129,7 +129,8 @@ The agent's output was tested against sources it had not produced. Some checks w
 4. **Headline recomputed without the agent.** `verification/headline_independent.py` uses numpy/scipy only, imports nothing from `src/` and uses no statsmodels. I ran it myself. It reproduces the first stage, Model 1 (b, NW SE, p, R²), Model 2 and the OLS SE to 7 decimals. It also checks the lags in `data/derived_run2/model_panel.csv`.
 5. **Log audit.** I read every tool call in the Run 2 log. This found an undisclosed re-run with files written outside the project (mistake #9).
 6. **Critic pair.** A second model from another family audited the code and results: **Gemini 3.8 Flash** (`gemini-3.8-flash`, fixed model name, not an alias), in Google AI Studio's free tier, with Thinking High and all tools off. It saw only the 16 files in `verification/critic/upload/`, not `mistakes.md` or the logs. The prompt, output and settings screenshots are in `verification/critic/`. I checked every claim in `verification/critic/critic_assessment.md`. One limitation was valid and new (trending first-stage regressors). Three claims were wrong: they concerned points `plan.md` already fixes. 14 of the 15 line numbers were wrong (mistake #10). The sensitivity checks the critic suggested are in `verification/sensitivity_critic_points.py`.
-7. **Post-hoc robustness (Run 3).** Every number in `results/robustness.csv` (R1–R7) was recomputed independently by the review assistant and matched to 4 decimals. The figures were checked by eye (two cosmetic flaws kept: "+ -0.1027" in a legend, and a legend covering one point). The audit of the Run 3 log found all 23 tool calls inside the project folder and each script run once. The agent noticed a change to `mistakes.md` that it had not made, showed the evidence (file times, `git diff --stat`) and left the file alone. Mistake #11 (a false overlap claim at h = 24) was found by reading the agent's plan before Build.
+7. **First data report.** Before any analysis, the agent's read-only report on the raw CSV (row counts, min/max, the May 2003 and October 2017 issues) was checked claim by claim with an independent pandas script; all claims held, and the report found four gaps in my own documentation (`verification/data_report_check.md`).
+8. **Post-hoc robustness (Run 3).** Every number in `results/robustness.csv` (R1–R7) was recomputed independently by the review assistant and matched to 4 decimals. The figures were checked by eye (two cosmetic flaws kept: "+ -0.1027" in a legend, and a legend covering one point). The audit of the Run 3 log found all 23 tool calls inside the project folder and each script run once. The agent noticed a change to `mistakes.md` that it had not made, showed the evidence (file times, `git diff --stat`) and left the file alone. Mistake #11 (a false overlap claim at h = 24) was found by reading the agent's plan before Build.
 
 ## How to reproduce
 
@@ -174,6 +175,7 @@ my-analysis/
 ├── verification/
 │   ├── headline_independent.py       headline recomputed without the agent's code
 │   ├── sensitivity_critic_points.py  checks of the critic's points
+│   ├── data_report_check.md          check of the agent's first data report
 │   └── critic/                       critic pair: prompt, settings, exact input (upload/), output, my assessment
 ├── mistakes.md            agent mistakes log (11 entries)
 ├── error_analysis.md      mistakes by type, detection, rule effectiveness
