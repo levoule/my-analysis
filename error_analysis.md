@@ -64,12 +64,12 @@ By stage: Run 1 (workflow) 6, Run 2 (agent) 3, critic 1, Run 3 (post-hoc robustn
 
 | Rule added after | Tested later? | Result |
 |---|---|---|
-| #3 lag check against the data | Yes: #4 (same session) and Run 2 | Worked: the agent used it to diagnose #4 itself; Run 2 built the lag correctly |
-| #7 check return value before unpacking | Not yet (added after Run 2) | Unknown |
-| #8 definition of a failed command | Not yet | Unknown |
-| #9 no files outside the project, no unasked re-runs | Not yet | Unknown |
+| #3 lag check against the data | Yes: #4 (same session), Run 2 and Run 3 | Worked: the agent used it to diagnose #4 itself; Run 2 built the lag correctly; Run 3 built nine lags (horizons 1–24, real-time gap, raw topno) by calendar merge and printed each one against the source value at t−h, with the dropped months |
+| #7 check return value before unpacking | Run 3 (`logs/run3_posthoc_session.json`) | Not exercised: the only library return value unpacked in `src/09`–`10` is `plt.subplots()`; no crash |
+| #8 definition of a failed command | Run 3 | Not exercised: all nine shell commands exited 0, no traceback. The agent did stop at an unexpected state (an uncommitted change to `mistakes.md` made before the session, by me), showed the evidence (file times, `git diff --stat`) and asked instead of acting |
+| #9 no files outside the project, no unasked re-runs | Yes: Run 3 | Held: all 23 tool calls stayed in the project folder; each new script ran once; files written only in `src/` (09, 10) and `results/` (three new files), checked call by call in the log |
 
-Only one rule could be tested within the project, and it worked. The other three are untested. A further run with the final AGENTS.md would be the next check.
+Run 3 was a fresh session with the final AGENTS.md. Two rules were tested directly and both held; two were not exercised because nothing triggered them. Run 3 was a narrow task with a detailed post-hoc plan, so this is weak evidence that the rules work in general.
 
 ## 6. What remains uncertain
 
