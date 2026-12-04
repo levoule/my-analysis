@@ -70,3 +70,10 @@
 - Impact: none on the numbers; it would have made the review look stronger than it was if accepted. Checks: all four HAC/t combinations give p 0.035-0.0365 (< 0.05); dropping the 2003-05 or 2017-10 observation leaves both decisions unchanged.
 - How found: every critic claim checked against the files and recomputed (verification/critic/critic_assessment.md, verification/sensitivity_critic_points.py).
 - Rule: no AGENTS.md rule (the critic runs outside OpenCode). Lesson for the critic prompt: ask it to quote the plan.md line that leaves a point open before calling it ambiguous, and treat its line numbers as approximate.
+
+## 11. False claim of overlapping observations (4 Dec 2026, Run 3 post-hoc robustness plan, DeepSeek V4.1 Flash Free, Plan mode)
+- What: for the horizon check R2 (rmrf_t on gap_{t-h}, h up to 24), the plan said that at h = 24 "the overlap implies errors of order MA(23)" and that 12 Newey-West lags "will under-cover"; it proposed a note and a maxlags = h variant. There is no overlap: rmrf_t is a one-month return, not a cumulative h-month return, so a longer lag of the predictor does not create overlapping dependent variables.
+- Error type: wrong method (econometric reasoning: a caveat for long-horizon regressions on cumulative returns applied to a one-month return).
+- Impact if accepted: a false limitation in the notes of results/robustness.csv and in the write-up, and an extra specification outside the post-hoc plan.
+- How found: reading the plan before approval (I and the review assistant). The agent raised it as a question, not a decision, so nothing was built on it.
+- Rule added: none (one-off; plan.md fixes maxlags = 12 for every h). Lesson: a "standard" caveat must be checked against how the variables are actually defined.
