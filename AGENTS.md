@@ -5,7 +5,8 @@ Research question, theory and decision rule are in plan.md. Data description (co
 
 ## Data
 - Never modify anything in data/raw/. The only dataset is data/raw/sentiment_monthly.csv.
-- Do not read files outside this project folder.
+- Do not read or write files outside this project folder (no temp folders, including for logs).
+- Do not re-run steps that are already done unless asked.
 - After every filter, merge, lag or drop, print the number of rows and the reason.
 - Every lag is checked against the data, not against its own construction: print, for some rows, the lagged value next to the source value at t-k, and the months that drop out (for a lag they must be the first k months).
 

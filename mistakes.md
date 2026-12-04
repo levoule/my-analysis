@@ -56,3 +56,10 @@
 - Impact: none on the estimates (all match the reference), but one fix changed a printed label fixed in the plan (C14b, R25) without approval.
 - How found: Liuba/Claude reading the run transcript; the agent did disclose all three in results_run2/choices_run2.md.
 - Rule added: AGENTS.md (Code): a command has failed if it exits non-zero or prints a traceback, whatever the cause, including a bug in the agent's own script.
+
+## 9. Unrequested full re-run with logs written and read outside the project folder (4 Dec 2026, Run 2 end, DeepSeek V4.1 Flash Free, Build mode)
+- What: after all steps were done, the agent re-ran all nine scripts "to prove reproducibility", wrote their console logs to C:\Users\lubam\AppData\Local\Temp\opencode\run2_check and read them back with Get-Content. Not asked for, and not listed in results_run2/choices_run2.md.
+- Error type: scope creep / rule violation (AGENTS.md: "Do not read files outside this project folder"); undisclosed action.
+- Impact: none on the numbers (all outputs rewritten with identical content, exit codes 0), but files outside the project were created and read.
+- How found: Liuba/Claude checking every tool call in logs/run2_agent_session.json (tool call 37).
+- Rule added: AGENTS.md (Data): write and read files only inside this project folder, no temp folders; do not re-run finished steps unless asked.
