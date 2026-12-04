@@ -70,3 +70,32 @@ Choices that plan.md leaves open, fixed before any script is written.
 | C21 | all | CSV output via `to_csv(index=False, encoding="utf-8", lineterminator="\n")`. Each script prints the pandas and statsmodels versions and a "no randomness, no seed needed" note. |
 | C22 | 05 | Model 2 prints `corr(gap_L12, sent_o_L12)` only (no VIF). |
 | C23 | 01, 02 | Interpolated May 2003 sentiment is used as is; it is flagged in the printed evidence only. |
+
+## Post-hoc robustness (added 4 Dec 2026, after results were known)
+
+Status: post-hoc. Added after the main analysis was finished and its result was known, prompted by an external review. These checks do not change the decision rule, the headline decision or any file made by steps 01–08. They are reported as robustness and limitations only. The 12-month horizon and the 12 Newey-West lags of the main test were taken from my bachelor thesis, where the same models had already been estimated.
+
+### Checks (all in `src/09_robustness.py` → `results/robustness.csv`)
+- R1 Standard-error variants, Model 1 (rmrf_t on gap_L12, N = 290, sample 1999-11 to 2023-12): plain OLS (`nonrobust`); HC1; Newey-West (HAC, Bartlett) with maxlags 0, 1, 3, 6, 12, 24. Report b, SE, t, p, N for each.
+- R2 Horizons h ∈ {1, 3, 6, 9, 12, 18, 24}: rmrf_t on gap_{t−h}, where gap is the full-sample first-stage residual from step 02. Newey-West 12 lags. Sample: months t from 1999-11 to 2023-12 for which gap_{t−h} exists.
+- R3 Subsamples of Model 1, Newey-West 12 lags: (a) 1999-11 to 2011-12; (b) 2012-01 to 2023-12; (c) all 290 months except calendar years 2008 and 2009.
+- R4 Real-time gap: for each month t, run the first stage of §Variables step 2 (same regressors) on months up to and including t only (expanding window from 1998-11); the first estimate is made when 60 months are available. gap_rt(t) = residual of month t from that fit. Then rmrf_t on gap_rt_{t−12}, Newey-West 12 lags.
+- R5 Out-of-sample R² (Campbell–Thompson) for gap_rt_{t−12}: for each month t in the R4 sample, fit OLS of rmrf on gap_rt_L12 using only months before t; the first forecast is made when the training set has 60 observations. Benchmark forecast = mean of rmrf over the same training months. OOS R² = 1 − SSE_model / SSE_mean. Report the number of forecasts and the first and last forecast month.
+- R6 Raw topno_{t−12} (no first stage), Model 1 form, Newey-West 12 lags, sample 1999-11 to 2023-12.
+- R7 Pearson correlation of gap_L12 and sent_o_L12 on the N = 290 Model 2 sample.
+
+### Figures (`src/10_figures.py`)
+- `results/fig_gap_timeseries.png`: gap (step 02) over all 302 months, NBER recession months (`recession` = 1) shaded, horizontal line at 0, axis labels with units.
+- `results/fig_scatter_gapL12_rmrf.png`: gap_L12 (x) against rmrf (y) on the N = 290 sample, with the Model 1 OLS line drawn from the coefficients in `results/model1.csv`.
+- Plain matplotlib defaults; no styles or custom colour themes. Save only, no `plt.show()`.
+
+### Implementation choices for the post-hoc checks
+| ID | Step | Decision |
+|---|---|---|
+| C24 | 09, 10 | New scripts only. Scripts 01–08, `data/derived/` files and existing `results/` files are not changed or re-run. |
+| C25 | 09, 10 | Read `data/derived/model_panel.csv` (and `data/derived/gap.csv` if needed). Read-only access to `data/raw/sentiment_monthly.csv` is allowed for the five first-stage regressors and `recession`. |
+| C26 | 09 | Every lag (h = 1 … 24, gap_rt, topno) is built by calendar merge on `date − DateOffset(months=h)`, as in C7, and checked as in AGENTS.md. |
+| C27 | 09 | Newey-West exactly as C10 and C11 (explicit `weights_func`, `use_correction=True`, `use_t=True`), with only `maxlags` changing in R1. HC1 and OLS also with `use_t=True`. Options printed from the fitted results object. |
+| C28 | 09 | `results/robustness.csv` is long format, one row per check × specification × term, columns: `check, spec, term, coef, se, tvalue, pvalue, nobs, r2, sample_first_month, sample_last_month, cov_type, maxlags, value, note`. `value` holds R5 OOS R² and R7 correlation; unused cells are empty. Full precision (C13). |
+| C29 | 09 | R4/R5 are deterministic loops; the script prints, for three months, the window end, window size and gap_rt value, and the number of months with a real-time estimate. |
+| C30 | 09, 10 | C19–C21 apply. |
